@@ -1,0 +1,19 @@
+{
+  "name": "personal-homepage-static",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A clean responsive personal homepage using placeholder information.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "check": "node scripts/static-check.js"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "4.2.1",
+    "vite": "4.5.3",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  },
+  "devDependencies": {}
+}
