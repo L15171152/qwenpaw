@@ -19,6 +19,14 @@ if (absentSections.length) {
   process.exit(1);
 }
 
+const loginMarkers = ['Demo Login', '退出登录', 'localStorage', '没有真实后端认证'];
+const absentLoginMarkers = loginMarkers.filter((marker) => !source.includes(marker));
+
+if (absentLoginMarkers.length) {
+  console.error(`Missing demo login gate markers: ${absentLoginMarkers.join(', ')}`);
+  process.exit(1);
+}
+
 const forbiddenPatterns = [
   /access[-_ ]?key/i,
   /access[-_ ]?secret/i,

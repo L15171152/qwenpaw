@@ -1,6 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
+
+const DEMO_CREDENTIALS = {
+  username: 'demo',
+  password: 'demo1234'
+};
+const AUTH_STORAGE_KEY = 'personal-homepage-demo-authenticated';
 
 const skills = [
   { name: '占位技能 A', level: 85, note: '可替换为真实技能说明、工具链或专业领域。' },
@@ -25,7 +31,72 @@ const projects = [
   }
 ];
 
-function App() {
+function LoginGate({ onLogin }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    if (username === DEMO_CREDENTIALS.username && password === DEMO_CREDENTIALS.password) {
+      localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+      setError('');
+      onLogin();
+      return;
+    }
+
+    setError('演示账号或密码不正确，请使用页面提示的占位账号。');
+  }
+
+  return (
+    <main className="login-page" aria-label="演示登录门禁">
+      <section className="login-shell">
+        <div className="login-copy">
+          <p className="eyebrow">Demo Login</p>
+          <h1>欢迎访问个人主页</h1>
+          <p className="lead">请输入预设占位账号后进入站点。该登录页仅用于前端演示与页面门禁体验。</p>
+          <p className="security-note"><strong>安全说明：</strong>这里没有真实后端认证，账号密码写在前端代码中，不能用于保护敏感内容或生产安全场景。</p>
+        </div>
+
+        <form className="login-card" onSubmit={handleSubmit}>
+          <div>
+            <h2>登录</h2>
+            <p>演示账号：<code>{DEMO_CREDENTIALS.username}</code> / 演示密码：<code>{DEMO_CREDENTIALS.password}</code></p>
+          </div>
+
+          <label>
+            <span>用户名</span>
+            <input
+              autoComplete="username"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              placeholder="请输入 demo"
+            />
+          </label>
+
+          <label>
+            <span>密码</span>
+            <input
+              autoComplete="current-password"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="请输入 demo1234"
+            />
+          </label>
+
+          {error ? <p className="form-error" role="alert">{error}</p> : null}
+
+          <button className="button primary" type="submit">进入主页</button>
+          <p className="login-footnote">登录状态仅保存在当前浏览器 localStorage，可在主页右上角退出。</p>
+        </form>
+      </section>
+    </main>
+  );
+}
+
+function Homepage({ onLogout }) {
   return (
     <main id="top">
       <header className="site-header">
@@ -36,6 +107,7 @@ function App() {
             <a href="#skills">技能展示</a>
             <a href="#projects">项目经历</a>
             <a href="#contact">联系方式</a>
+            <button className="logout-button" type="button" onClick={onLogout}>退出登录</button>
           </div>
         </nav>
       </header>
@@ -143,6 +215,22 @@ function App() {
       </footer>
     </main>
   );
+}
+
+function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem(AUTH_STORAGE_KEY) === 'true');
+
+  function handleLogout() {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    setIsAuthenticated(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  if (!isAuthenticated) {
+    return <LoginGate onLogin={() => setIsAuthenticated(true)} />;
+  }
+
+  return <Homepage onLogout={handleLogout} />;
 }
 
 createRoot(document.getElementById('root')).render(<App />);
