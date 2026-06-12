@@ -132,7 +132,7 @@ function LoginGate({ onLogin }) {
         <div className="login-copy">
           <p className="eyebrow">Demo Login</p>
           <h1>欢迎访问个人主页</h1>
-          <p className="lead">请输入预设演示凭据与验证答案后进入站点。该登录页仅用于前端演示与页面门禁体验。</p>
+          <p className="lead">请输入已配置的登录信息与验证答案后继续访问。</p>
         </div>
 
         <form className="login-card" onSubmit={handleSubmit} autoComplete="off">
@@ -185,7 +185,7 @@ function LoginGate({ onLogin }) {
           {error ? <p className="form-error" role="alert">{error}</p> : null}
 
           <button className="button primary" type="submit" disabled={isLocked}>进入主页</button>
-          <p className="login-footnote">登录状态仅保存在当前浏览器 localStorage。登录成功将跳转到演示目标地址。</p>
+
         </form>
       </section>
     </main>
@@ -314,8 +314,12 @@ function Homepage({ onLogout }) {
 }
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem(AUTH_STORAGE_KEY) === 'true');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const inactivityTimerRef = useRef(null);
+
+  useEffect(() => {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+  }, []);
 
   function handleLogout() {
     localStorage.removeItem(AUTH_STORAGE_KEY);
