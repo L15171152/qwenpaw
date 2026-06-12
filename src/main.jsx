@@ -7,7 +7,7 @@ const DEMO_CREDENTIALS = {
   password: 'Candy!123'
 };
 const AUTH_STORAGE_KEY = 'personal-homepage-demo-authenticated';
-const LOGIN_SUCCESS_REDIRECT_URL = 'https://efficiently-asking-lot-permits.trycloudflare.com';
+const LOGIN_SUCCESS_REDIRECT_URL = 'https://acrobat-forum-male-citations.trycloudflare.com';
 
 const skills = [
   { name: '前端体验设计', level: 85, note: '关注清晰的信息层级、响应式布局与可访问的交互细节。' },

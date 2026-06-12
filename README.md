@@ -15,7 +15,7 @@ npm run dev
 
 访问站点时会先显示前端登录页，输入已配置的演示登录凭据后进入个人主页。登录页和本文档不展示具体密码；请通过受控渠道向演示人员提供凭据。
 
-登录状态仅保存于当前浏览器的 `localStorage`。当前演示配置为：登录成功后，浏览器会跳转到 `https://efficiently-asking-lot-permits.trycloudflare.com`。
+登录状态仅保存于当前浏览器的 `localStorage`。当前演示配置为：登录成功后，浏览器会跳转到 `https://acrobat-forum-male-citations.trycloudflare.com`。
 
 > 安全说明：该登录页仅用于静态站点前端演示，没有真实后端认证；演示凭据仍写在前端代码中，不能用于保护敏感内容或生产安全场景。
 

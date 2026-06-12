@@ -19,7 +19,7 @@ if (absentSections.length) {
   process.exit(1);
 }
 
-const loginMarkers = ['Demo Login', '退出登录', 'localStorage', '没有真实后端认证', 'LOGIN_SUCCESS_REDIRECT_URL', 'https://efficiently-asking-lot-permits.trycloudflare.com'];
+const loginMarkers = ['Demo Login', '退出登录', 'localStorage', '没有真实后端认证', 'LOGIN_SUCCESS_REDIRECT_URL', 'https://acrobat-forum-male-citations.trycloudflare.com'];
 const absentLoginMarkers = loginMarkers.filter((marker) => !source.includes(marker));
 
 if (absentLoginMarkers.length) {
