@@ -4,11 +4,38 @@ import './styles.css';
 
 const DEMO_CREDENTIALS = {
   username: 'admin',
-  password: 'Candy!123'
+  password: 'Candy!123',
+  birthdayAnswer: '19981001'
 };
 const AUTH_STORAGE_KEY = 'personal-homepage-demo-authenticated';
+const LOGIN_LOCK_STORAGE_KEY = 'personal-homepage-login-lock-state';
+const MAX_LOGIN_FAILURES = 5;
+const LOGIN_LOCK_DURATION_MS = 5 * 60 * 1000;
 const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
 const LOGIN_SUCCESS_REDIRECT_URL = 'https://acrobat-forum-male-citations.trycloudflare.com';
+
+function readLoginLockState() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(LOGIN_LOCK_STORAGE_KEY) || '{}');
+    return {
+      failCount: Number.isFinite(parsed.failCount) ? parsed.failCount : 0,
+      lockedUntil: Number.isFinite(parsed.lockedUntil) ? parsed.lockedUntil : 0
+    };
+  } catch {
+    return { failCount: 0, lockedUntil: 0 };
+  }
+}
+
+function writeLoginLockState(nextState) {
+  localStorage.setItem(LOGIN_LOCK_STORAGE_KEY, JSON.stringify(nextState));
+}
+
+function formatRemainingTime(milliseconds) {
+  const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}分${String(seconds).padStart(2, '0')}秒`;
+}
 
 const skills = [
   { name: '前端体验设计', level: 85, note: '关注清晰的信息层级、响应式布局与可访问的交互细节。' },
@@ -36,20 +63,67 @@ const projects = [
 function LoginGate({ onLogin }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [birthdayAnswer, setBirthdayAnswer] = useState('');
   const [error, setError] = useState('');
+  const [lockState, setLockState] = useState(readLoginLockState);
+  const [now, setNow] = useState(Date.now());
+  const remainingLockMs = Math.max(0, lockState.lockedUntil - now);
+  const isLocked = remainingLockMs > 0;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (lockState.lockedUntil > 0 && lockState.lockedUntil <= now) {
+      const resetState = { failCount: 0, lockedUntil: 0 };
+      writeLoginLockState(resetState);
+      setLockState(resetState);
+      setError('');
+    }
+  }, [lockState.lockedUntil, now]);
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    if (username === DEMO_CREDENTIALS.username && password === DEMO_CREDENTIALS.password) {
+    if (isLocked) {
+      setError(`连续登录失败次数过多，请等待 ${formatRemainingTime(remainingLockMs)} 后再试。`);
+      return;
+    }
+
+    const loginMatched =
+      username === DEMO_CREDENTIALS.username &&
+      password === DEMO_CREDENTIALS.password &&
+      birthdayAnswer === DEMO_CREDENTIALS.birthdayAnswer;
+
+    if (loginMatched) {
       localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+      localStorage.removeItem(LOGIN_LOCK_STORAGE_KEY);
+      setLockState({ failCount: 0, lockedUntil: 0 });
       setError('');
       onLogin();
       window.location.assign(LOGIN_SUCCESS_REDIRECT_URL);
       return;
     }
 
-    setError('演示账号或密码不正确，请确认输入后重试。');
+    const nextFailCount = lockState.failCount + 1;
+    if (nextFailCount >= MAX_LOGIN_FAILURES) {
+      const nextState = {
+        failCount: nextFailCount,
+        lockedUntil: Date.now() + LOGIN_LOCK_DURATION_MS
+      };
+      writeLoginLockState(nextState);
+      setLockState(nextState);
+      setNow(Date.now());
+      setError(`连续登录失败次数过多，已临时锁定 ${formatRemainingTime(LOGIN_LOCK_DURATION_MS)}。`);
+      return;
+    }
+
+    const nextState = { failCount: nextFailCount, lockedUntil: 0 };
+    writeLoginLockState(nextState);
+    setLockState(nextState);
+    setError(`登录信息不正确，请确认输入后重试。剩余 ${MAX_LOGIN_FAILURES - nextFailCount} 次机会。`);
   }
 
   return (
@@ -58,39 +132,59 @@ function LoginGate({ onLogin }) {
         <div className="login-copy">
           <p className="eyebrow">Demo Login</p>
           <h1>欢迎访问个人主页</h1>
-          <p className="lead">请输入预设演示凭据后进入站点。该登录页仅用于前端演示与页面门禁体验。</p>
+          <p className="lead">请输入预设演示凭据与验证答案后进入站点。该登录页仅用于前端演示与页面门禁体验。</p>
         </div>
 
-        <form className="login-card" onSubmit={handleSubmit}>
+        <form className="login-card" onSubmit={handleSubmit} autoComplete="off">
           <div>
             <h2>登录</h2>
-            <p>请输入已配置的演示登录凭据。页面不会展示具体账号或密码。</p>
+            <p>请输入已配置的演示登录信息。页面不会展示具体账号、密码或验证答案。</p>
           </div>
 
           <label>
             <span>用户名</span>
             <input
-              autoComplete="username"
+              autoComplete="off"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
               placeholder="请输入用户名"
+              disabled={isLocked}
+              required
             />
           </label>
 
           <label>
             <span>密码</span>
             <input
-              autoComplete="current-password"
+              autoComplete="new-password"
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="请输入密码"
+              disabled={isLocked}
+              required
             />
           </label>
 
+          <label>
+            <span>我的生日是</span>
+            <input
+              autoComplete="off"
+              inputMode="numeric"
+              value={birthdayAnswer}
+              onChange={(event) => setBirthdayAnswer(event.target.value)}
+              placeholder="请输入答案"
+              disabled={isLocked}
+              required
+            />
+          </label>
+
+          {isLocked ? (
+            <p className="form-error" role="alert">登录已临时锁定，剩余 {formatRemainingTime(remainingLockMs)}。</p>
+          ) : null}
           {error ? <p className="form-error" role="alert">{error}</p> : null}
 
-          <button className="button primary" type="submit">进入主页</button>
+          <button className="button primary" type="submit" disabled={isLocked}>进入主页</button>
           <p className="login-footnote">登录状态仅保存在当前浏览器 localStorage。登录成功将跳转到演示目标地址。</p>
         </form>
       </section>

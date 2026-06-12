@@ -105,6 +105,12 @@ main {
   outline: none;
 }
 
+.login-card input:disabled {
+  cursor: not-allowed;
+  color: var(--muted);
+  background: #f3f7f7;
+}
+
 .form-error {
   padding: 10px 12px;
   border-radius: 14px;
@@ -240,6 +246,12 @@ h3 { margin-bottom: 10px; font-size: 1.2rem; }
 }
 .button:hover,
 .button:focus-visible { transform: translateY(-2px); outline: none; }
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+  transform: none;
+  box-shadow: none;
+}
 .primary { color: #ffffff; background: var(--primary); box-shadow: 0 12px 24px rgba(26, 166, 168, 0.24); }
 .secondary { color: var(--primary-dark); border-color: var(--line); background: rgba(255, 255, 255, 0.78); }
 
