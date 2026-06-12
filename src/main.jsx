@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 
@@ -7,6 +7,7 @@ const DEMO_CREDENTIALS = {
   password: 'Candy!123'
 };
 const AUTH_STORAGE_KEY = 'personal-homepage-demo-authenticated';
+const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
 const LOGIN_SUCCESS_REDIRECT_URL = 'https://acrobat-forum-male-citations.trycloudflare.com';
 
 const skills = [
@@ -58,8 +59,6 @@ function LoginGate({ onLogin }) {
           <p className="eyebrow">Demo Login</p>
           <h1>欢迎访问个人主页</h1>
           <p className="lead">请输入预设演示凭据后进入站点。该登录页仅用于前端演示与页面门禁体验。</p>
-          <p className="security-note"><strong>安全说明：</strong>这里没有真实后端认证，账号密码写在前端代码中，不能用于保护敏感内容或生产安全场景。</p>
-          <p className="security-note"><strong>跳转说明：</strong>演示登录成功后会跳转到 <code>{LOGIN_SUCCESS_REDIRECT_URL}</code>。</p>
         </div>
 
         <form className="login-card" onSubmit={handleSubmit}>
@@ -222,12 +221,37 @@ function Homepage({ onLogout }) {
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem(AUTH_STORAGE_KEY) === 'true');
+  const inactivityTimerRef = useRef(null);
 
   function handleLogout() {
     localStorage.removeItem(AUTH_STORAGE_KEY);
     setIsAuthenticated(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      return undefined;
+    }
+
+    const resetInactivityTimer = () => {
+      window.clearTimeout(inactivityTimerRef.current);
+      inactivityTimerRef.current = window.setTimeout(handleLogout, INACTIVITY_TIMEOUT_MS);
+    };
+    const activityEvents = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'touchmove'];
+
+    resetInactivityTimer();
+    activityEvents.forEach((eventName) => {
+      window.addEventListener(eventName, resetInactivityTimer, { passive: true });
+    });
+
+    return () => {
+      window.clearTimeout(inactivityTimerRef.current);
+      activityEvents.forEach((eventName) => {
+        window.removeEventListener(eventName, resetInactivityTimer);
+      });
+    };
+  }, [isAuthenticated]);
 
   if (!isAuthenticated) {
     return <LoginGate onLogin={() => setIsAuthenticated(true)} />;
