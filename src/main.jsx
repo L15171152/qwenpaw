@@ -3,10 +3,11 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 
 const DEMO_CREDENTIALS = {
-  username: 'demo',
-  password: 'demo1234'
+  username: 'admin',
+  password: 'Candy!123'
 };
 const AUTH_STORAGE_KEY = 'personal-homepage-demo-authenticated';
+const LOGIN_SUCCESS_REDIRECT_URL = 'https://efficiently-asking-lot-permits.trycloudflare.com';
 
 const skills = [
   { name: '占位技能 A', level: 85, note: '可替换为真实技能说明、工具链或专业领域。' },
@@ -43,10 +44,11 @@ function LoginGate({ onLogin }) {
       localStorage.setItem(AUTH_STORAGE_KEY, 'true');
       setError('');
       onLogin();
+      window.location.assign(LOGIN_SUCCESS_REDIRECT_URL);
       return;
     }
 
-    setError('演示账号或密码不正确，请使用页面提示的占位账号。');
+    setError('演示账号或密码不正确，请确认输入后重试。');
   }
 
   return (
@@ -55,14 +57,15 @@ function LoginGate({ onLogin }) {
         <div className="login-copy">
           <p className="eyebrow">Demo Login</p>
           <h1>欢迎访问个人主页</h1>
-          <p className="lead">请输入预设占位账号后进入站点。该登录页仅用于前端演示与页面门禁体验。</p>
+          <p className="lead">请输入预设演示凭据后进入站点。该登录页仅用于前端演示与页面门禁体验。</p>
           <p className="security-note"><strong>安全说明：</strong>这里没有真实后端认证，账号密码写在前端代码中，不能用于保护敏感内容或生产安全场景。</p>
+          <p className="security-note"><strong>跳转说明：</strong>演示登录成功后会跳转到 <code>{LOGIN_SUCCESS_REDIRECT_URL}</code>。</p>
         </div>
 
         <form className="login-card" onSubmit={handleSubmit}>
           <div>
             <h2>登录</h2>
-            <p>演示账号：<code>{DEMO_CREDENTIALS.username}</code> / 演示密码：<code>{DEMO_CREDENTIALS.password}</code></p>
+            <p>请输入已配置的演示登录凭据。页面不会展示具体账号或密码。</p>
           </div>
 
           <label>
@@ -71,7 +74,7 @@ function LoginGate({ onLogin }) {
               autoComplete="username"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
-              placeholder="请输入 demo"
+              placeholder="请输入用户名"
             />
           </label>
 
@@ -82,14 +85,14 @@ function LoginGate({ onLogin }) {
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="请输入 demo1234"
+              placeholder="请输入密码"
             />
           </label>
 
           {error ? <p className="form-error" role="alert">{error}</p> : null}
 
           <button className="button primary" type="submit">进入主页</button>
-          <p className="login-footnote">登录状态仅保存在当前浏览器 localStorage，可在主页右上角退出。</p>
+          <p className="login-footnote">登录状态仅保存在当前浏览器 localStorage。登录成功将跳转到演示目标地址。</p>
         </form>
       </section>
     </main>
@@ -234,3 +237,4 @@ function App() {
 }
 
 createRoot(document.getElementById('root')).render(<App />);
+
